@@ -19,6 +19,10 @@ class RolePermissionSeeder extends Seeder
 
         // Create Permissions
         $permissions = [
+            'view users',
+            'create users',
+            'edit users',
+            'delete users',
             'manage users',
             'manage roles',
             'manage students',
