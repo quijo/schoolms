@@ -4,11 +4,19 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 {{ __('User Management') }}
             </h2>
-            @can('create users')
-                <a href="{{ route('users.create') }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
-                    {{ __('Add User') }}
-                </a>
-            @endcan
+            <div class="flex gap-2">
+                @can('create users')
+                    <a href="{{ route('users.create') }}" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+                        {{ __('Add User') }}
+                    </a>
+                @endcan
+
+                @can('submit enrollment')
+                    <a href="{{ route('enrollments.create') }}" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded">
+                        {{ __('Enroll Student') }}
+                    </a>
+                @endcan
+            </div>
         </div>
     </x-slot>
 
@@ -126,7 +134,7 @@
                                                 {{ ucfirst($user->status) }}
                                             </span>
                                         </td>
-                                        <td class="px-4 py-3">{{ $user->created_at->format('M d, Y') }}</td>
+                                        <td>{{ $user->created_at->timezone('Asia/Manila')->format('M d, Y') }}</td>
                                         <td class="px-4 py-3 flex gap-2">
                                             <a href="{{ route('users.show', $user) }}" class="text-blue-600 hover:text-blue-800">
                                                 {{ __('View') }}

@@ -40,4 +40,14 @@ class User extends Authenticatable
         return $this->hasMany(ActivityLog::class, 'subject_id')
                     ->where('subject_type', self::class);
     }
+    public function parent()
+{
+    return $this->belongsTo(User::class, 'parent_id');
+}
+    
+
+public function children()
+{
+    return $this->hasMany(User::class, 'parent_id');
+}
 }

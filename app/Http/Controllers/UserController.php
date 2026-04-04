@@ -19,7 +19,8 @@ class UserController extends Controller
     public function index(Request $request)
     {
 
-   
+        
+
         $query = User::query();
 
         // Search functionality
@@ -48,7 +49,7 @@ class UserController extends Controller
         $roles = Role::all();
         $statuses = ['active' => 'Active', 'pending' => 'Pending', 'inactive' => 'Inactive'];
 
-        return view('users.index', compact('users', 'roles', 'statuses'));
+        return view('users.index', compact('users', 'roles', 'statuses', ));
     }
 
     /**
@@ -56,11 +57,11 @@ class UserController extends Controller
      */
     public function create()
     {
-      
-        $roles = Role::all();
-        $statuses = ['active' => 'Active', 'pending' => 'Pending', 'inactive' => 'Inactive'];
 
-        return view('users.create', compact('roles', 'statuses'));
+        $roles = Role::all(); // Fetch all roles for the role assignment dropdown
+        $statuses = ['active' => 'Active', 'pending' => 'Pending', 'inactive' => 'Inactive']; // Define possible statuses
+
+        return view('users.create', compact('roles', 'statuses')); // Pass roles and statuses to the view for form dropdowns
     }
 
     /**

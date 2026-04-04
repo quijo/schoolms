@@ -47,6 +47,11 @@
                         <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
                         All Users
                     </a>
+                    <a href="{{ route('enrollments.index') }}"
+                       class="flex items-center px-4 py-2 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white' }}">
+                        <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                        Enrollments
+                    </a>
                     @can('create users')
                         <a href="{{ route('users.create') }}"
                            class="flex items-center px-4 py-2 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('users.create') ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white' }}">
@@ -54,9 +59,13 @@
                             Add User
                         </a>
                     @endcan
+                    
                 </div>
             </div>
         @endcan
+
+        {{-- HR --}}
+       
 
         <!-- Profile -->
         <a href="{{ route('profile.edit') }}" 

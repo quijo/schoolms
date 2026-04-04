@@ -33,6 +33,10 @@ class RolePermissionSeeder extends Seeder
             'manage grades',
             'view grades',
             'view own student info', // for parents
+            'submit enrollment', // for students/parents
+            'approve enrollment cashier', // for cashier
+            'approve enrollment registrar', // for registrar
+            'approve enrollment principal', // for principal
         ];
 
         foreach ($permissions as $permission) {
@@ -42,14 +46,14 @@ class RolePermissionSeeder extends Seeder
         // Create Roles and assign permissions
         $roles = [
             'admin' => Permission::all(),
-            'principal' => ['manage students', 'manage teachers', 'manage subjects', 'manage enrollments'], //accepts qualifide student base on requirements
-            'registrar' => ['manage students', 'manage enrollments', 'manage subjects'], //to collect student info and enroll them to subjects
+            'principal' => ['manage students', 'manage teachers', 'manage subjects', 'manage enrollments', 'approve enrollment principal'],
+            'registrar' => ['manage students', 'manage enrollments', 'manage subjects', 'approve enrollment registrar'],
             'hr' => ['manage teachers', 'manage users'], //to manage teacher info and assign them to subjects
             'teacher' => ['manage subjects', 'manage students', 'view grades', 'manage grades'], //if is_adviser false manage grades else view grades only
             'adviser' => ['manage students', 'view grades'],
-            'cashier' => ['manage fees'], //to approve student for enrollment base on balance
-            'student' => ['view grades'],
-            'parent' => ['view own student info'],
+            'cashier' => ['manage fees', 'approve enrollment cashier'], //to approve student for enrollment base on balance
+            'student' => ['submit enrollment', 'view own student info'],
+            'parent' => ['submit enrollment', 'view own student info'],
         ];
 
         foreach ($roles as $roleName => $perms) {
@@ -59,5 +63,5 @@ class RolePermissionSeeder extends Seeder
 
         $this->command->info('Roles & Permissions seeded successfully!');
     }
-    }
+}
 
