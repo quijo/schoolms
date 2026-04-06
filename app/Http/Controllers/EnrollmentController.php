@@ -5,184 +5,165 @@ namespace App\Http\Controllers;
 use App\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class EnrollmentController extends Controller
 {
-    /**
-     * Display a listing of enrollments based on user role.
-     */
-    public function index()
+       public function index(Request $request)
+{
+    $query = Enrollment::with(['student', 'parent']);
+    $levels = Enrollment::select('grade_levels')->distinct()->get();
     
-    {
 
-    $enrollments = Enrollment::latest()->paginate(15);
-
-  
-        
-        $user = Auth::user();
-        $query = Enrollment::with(['student', 'parent']);
-     
-
-        if ($user->hasRole('student')) {
-            $query->where('student_id', $user->id);
-        } elseif ($user->hasRole('parent')) {
-            $query->where('parent_id', $user->id);
-        } elseif ($user->hasRole('cashier')) {
-            $query->where('status', 'pending');
-        } elseif ($user->hasRole('registrar')) {
-            $query->where('status', 'cashier_approved');
-        } elseif ($user->hasRole('principal')) {
-            $query->where('status', 'registrar_approved');
-        } elseif ($user->hasRole('admin')) {
-            // Admin sees all
-        } else {
-            abort(403);
-        }
-
-        $enrollments = $query->latest()->paginate(15);
-       
-      
-        
-
-        return view('enrollments.index', compact('enrollments',));
+    // 🔍 Search (student, parent, status)
+    if ($request->search) {
+        $query->where(function ($q) use ($request) {
+            $q->whereHas('student', function ($q2) use ($request) {
+                $q2->where('name', 'like', '%' . $request->search . '%');
+            })
+            ->orWhereHas('parent', function ($q2) use ($request) {
+                $q2->where('name', 'like', '%' . $request->search . '%');
+            })
+            ->orWhere('status', 'like', '%' . $request->search . '%');
+        });
     }
 
-    /**
-     * Show the form for creating a new enrollment.
-     */
-    public function create()
-    {
-        $user = Auth::user();
-
-        if (! $user->can('submit enrollment')) {
-            abort(403);
-        }
-
-        if ($user->hasRole('parent')) {
-            $students = User::role('student')->get();
-        } elseif ($user->hasRole('student')) {
-            $students = collect([$user]);
-        } else {
-            $students = collect();
-        }
-        $students = User::role('student')
-    ->orderBy('name')
-    ->get();
-        return view('enrollments.create', compact('students'));
+    // 🎯 Filter by status
+    if ($request->status) {
+        $query->where('status', $request->status);
     }
 
-    /**
-     * Store a newly created enrollment.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'student_id' => 'required|exists:users,id',
-        ]);
-
-        $user = Auth::user();
-        $studentId = $request->input('student_id');
-
-        // Check permissions
-        if ($user->hasRole('student') && $user->id != $studentId) {
-            abort(403);
-        }
-        if ($user->hasRole('parent')) {
-            // Assume parents can enroll any student, or check relationship
-        }
-
-        Enrollment::create([
-            'student_id' => $studentId,
-            'parent_id' => $user->hasRole('parent') ? $user->id : null,
-            'status' => 'pending',
-            'submitted_at' => now(),
-        ]);
-
-        return redirect()->route('enrollments.index')->with('success', 'Enrollment submitted successfully.');
+    // 🎓 Filter by grade
+    if ($request->grade) {
+        $query->where(function ($q) use ($request) {
+            $q->where('grade', $request->grade)
+              ->orWhereHas('student', function ($q2) use ($request) {
+                  $q2->where('grade', $request->grade);
+              });
+        });
     }
 
-    /**
-     * Display the specified enrollment.
-     */
+    $enrollments = $query->latest()->paginate(10)->withQueryString();
+
+    return view('enrollments.index', compact('enrollments', 'levels', ));
+}
+
+    // 👁️ Show single enrollment
     public function show(Enrollment $enrollment)
     {
-        $this->authorizeEnrollment($enrollment);
-
+        $enrollment->load(['student', 'parent', 'cashier', 'registrar', 'principal']);
         return view('enrollments.show', compact('enrollment'));
     }
 
-    /**
-     * Approve enrollment at current step.
-     */
-    public function approve(Request $request, Enrollment $enrollment)
+    // ➕ Show create form
+    public function create()
     {
-        $this->authorizeEnrollment($enrollment);
+      
+      
+        $requirements = Enrollment::select('requirements')->distinct()->get();
 
-        $user = Auth::user();
-        $action = $request->input('action'); // approve or reject
-        $notes = $request->input('notes');
-
-        if ($action === 'reject') {
-            $enrollment->update([
-                'status' => 'rejected',
-                'notes' => $notes,
-            ]);
-            return redirect()->route('enrollments.index')->with('success', 'Enrollment rejected.');
-        }
-
-        // Approve based on role
-        if ($user->hasRole('cashier') && $enrollment->status === 'pending') {
-            $enrollment->update([
-                'status' => 'cashier_approved',
-                'cashier_approved_at' => now(),
-                'cashier_id' => $user->id,
-                'notes' => $notes,
-            ]);
-        } elseif ($user->hasRole('registrar') && $enrollment->status === 'cashier_approved') {
-            $enrollment->update([
-                'status' => 'registrar_approved',
-                'registrar_approved_at' => now(),
-                'registrar_id' => $user->id,
-                'requirements' => $request->input('requirements'), // if needed
-                'notes' => $notes,
-            ]);
-        } elseif ($user->hasRole('principal') && $enrollment->status === 'registrar_approved') {
-            $enrollment->update([
-                'status' => 'enrolled',
-                'principal_approved_at' => now(),
-                'principal_id' => $user->id,
-                'notes' => $notes,
-            ]);
-        } else {
-            abort(403);
-        }
-
-        return redirect()->route('enrollments.index')->with('success', 'Enrollment approved.');
+        return view('enrollments.create', compact( 'requirements'));
     }
 
-    /**
-     * Authorize access to enrollment based on role.
-     */
-    private function authorizeEnrollment(Enrollment $enrollment)
+    // 💾 Store new enrollment
+    public function store(Request $request)
     {
-        $user = Auth::user();
+        $validated = $request->validate([
+            'student_id' => 'required|exists:users,id',
+            'parent_id' => 'nullable|exists:users,id',
+            'notes' => 'nullable|string',
+            'requirements' => 'nullable|array',
+        ]);
 
-        if ($user->hasRole('student') && $enrollment->student_id !== $user->id) {
-            abort(403);
+        $enrollment = Enrollment::create([
+            'student_id' => $validated['student_id'],
+            'parent_id' => $validated['parent_id'] ?? null,
+            'status' => 'pending',
+            'submitted_at' => now(),
+            'notes' => $validated['notes'] ?? null,
+            'requirements' => $validated['requirements'] ?? null,
+        ]);
+
+        return redirect()->route('enrollments.index')
+            ->with('success', 'Enrollment submitted successfully.');
+    }
+
+
+
+    // ✏️ Show edit form
+    public function edit(Enrollment $enrollment)
+    {
+        $students = User::where('role', 'student')->get();
+        $parents = User::where('role', 'parent')->get();
+        $users = User::all();
+
+        return view('enrollments.edit', compact('enrollment', 'students', 'parents', 'users'));
+    }
+
+    // 🔄 Update enrollment
+    public function update(Request $request, Enrollment $enrollment)
+    {
+        $validated = $request->validate([
+            'student_id' => 'required|exists:users,id',
+            'parent_id' => 'nullable|exists:users,id',
+            'status' => 'required|string',
+            'notes' => 'nullable|string',
+            'requirements' => 'nullable|array',
+             'grade_level' => 'required|string|max:255', // added
+        ]);
+
+        $enrollment->update($validated);
+
+        return redirect()->route('enrollments.index')
+            ->with('success', 'Enrollment updated successfully.');
+    }
+
+    // ❌ Delete enrollment
+    public function destroy(Enrollment $enrollment)
+    {
+        $enrollment->delete();
+
+        return redirect()->route('enrollments.index')
+            ->with('success', 'Enrollment deleted.');
+    }
+
+    // ✅ Approval flow (cashier → registrar → principal)
+    public function approve(Request $request, Enrollment $enrollment)
+    {
+        $user = auth()->user();
+
+        // CASHIER APPROVAL
+        if ($user->can('approve enrollment cashier') && $enrollment->status === 'pending') {
+            $enrollment->update([
+                'status' => 'cashier_approved',
+                'cashier_id' => $user->id,
+                'cashier_approved_at' => now(),
+            ]);
+
+            return back()->with('success', 'Approved by cashier.');
         }
-        if ($user->hasRole('parent') && $enrollment->parent_id !== $user->id) {
-            abort(403);
+
+        // REGISTRAR APPROVAL
+        if ($user->can('approve enrollment registrar') && $enrollment->status === 'cashier_approved') {
+            $enrollment->update([
+                'status' => 'registrar_approved',
+                'registrar_id' => $user->id,
+                'registrar_approved_at' => now(),
+            ]);
+
+            return back()->with('success', 'Approved by registrar.');
         }
-        if ($user->hasRole('cashier') && !in_array($enrollment->status, ['pending'])) {
-            abort(403);
+
+        // PRINCIPAL APPROVAL
+        if ($user->can('approve enrollment principal') && $enrollment->status === 'registrar_approved') {
+            $enrollment->update([
+                'status' => 'principal_approved',
+                'principal_id' => $user->id,
+                'principal_approved_at' => now(),
+            ]);
+
+            return back()->with('success', 'Approved by principal.');
         }
-        if ($user->hasRole('registrar') && !in_array($enrollment->status, ['cashier_approved'])) {
-            abort(403);
-        }
-        if ($user->hasRole('principal') && !in_array($enrollment->status, ['registrar_approved'])) {
-            abort(403);
-        }
-        // Admin can see all
+
+        return back()->with('error', 'You are not authorized or invalid approval step.');
     }
 }

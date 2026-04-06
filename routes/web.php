@@ -51,9 +51,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // Enrollment Routes
-    Route::resource('enrollments', \App\Http\Controllers\EnrollmentController::class)->except(['edit', 'update', 'destroy']);
-    Route::post('enrollments/{enrollment}/approve', [\App\Http\Controllers\EnrollmentController::class, 'approve'])->name('enrollments.approve');
+    Route::resource('enrollments', \App\Http\Controllers\EnrollmentController::class);
+    Route::post('/enrollments/{enrollment}/approve', 
+    [\App\Http\Controllers\EnrollmentController::class, 'approve']
+    )->name('enrollments.approve');
 });
 
 require __DIR__.'/auth.php';

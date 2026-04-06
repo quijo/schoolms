@@ -23,12 +23,19 @@ class RolePermissionSeeder extends Seeder
             'create users',
             'edit users',
             'delete users',
+
+            // ✅ Enrollment FIX
+            'view enrollments',
+            'create enrollments',
+            'edit enrollments',
+            'delete enrollments',
+            
             'manage users',
             'manage roles',
             'manage students',
             'manage teachers',
             'manage subjects',
-            'manage enrollments',
+            'view enrollments',
             'manage fees',
             'manage grades',
             'view grades',
@@ -42,7 +49,9 @@ class RolePermissionSeeder extends Seeder
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
-
+// Assign all permissions to admin
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
+        $adminRole->syncPermissions(Permission::all());
         // Create Roles and assign permissions
         $roles = [
             'admin' => Permission::all(),

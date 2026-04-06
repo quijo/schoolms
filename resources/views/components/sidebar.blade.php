@@ -25,6 +25,11 @@
             </svg>
             <span class="font-medium">Dashboard</span>
         </a>
+         {{-- <a href="{{ route('enrollments.index') }}"
+                       class="flex items-center px-4 py-2 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white' }}">
+                        <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                        Enrollments
+        </a> --}}
 
         <!-- Users Management -->
         @can('view users')
@@ -47,11 +52,7 @@
                         <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
                         All Users
                     </a>
-                    <a href="{{ route('enrollments.index') }}"
-                       class="flex items-center px-4 py-2 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white' }}">
-                        <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
-                        Enrollments
-                    </a>
+                   
                     @can('create users')
                         <a href="{{ route('users.create') }}"
                            class="flex items-center px-4 py-2 rounded-lg transition-all duration-200 text-sm {{ request()->routeIs('users.create') ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white' }}">
@@ -75,6 +76,17 @@
             </svg>
             <span class="font-medium">My Profile</span>
         </a>
+
+        <a href="{{ route('enrollments.index') }}" 
+   class="flex items-center px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
+    
+    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M9 17v-2a4 4 0 014-4h4M9 7h6m-6 4h6m-6 4h6M5 7h.01M5 11h.01M5 15h.01"></path>
+    </svg>
+
+    <span class="font-medium">Enrollments</span>
+</a>
 
         <hr class="border-gray-700 my-4">
 

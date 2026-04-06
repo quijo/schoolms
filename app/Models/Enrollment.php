@@ -20,6 +20,7 @@ class Enrollment extends Model
         'principal_id',
         'notes',
         'requirements',
+        'grade_levels',
     ];
 
     protected $casts = [

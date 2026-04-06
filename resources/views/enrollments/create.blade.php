@@ -1,44 +1,84 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Submit Enrollment') }}
-        </h2>
-    </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm rounded-lg p-6">
-                <form action="{{ route('enrollments.store') }}" method="POST" class="space-y-6">
-                    @csrf
 
-                    <!-- Student Selection (for parents) -->
-                    @if(auth()->user()->hasRole(['parent', 'admin']))
-                        <div>
-                            <label for="student_id" class="block text-gray-700 text-sm font-bold mb-2">{{ __('Select Student') }}</label>
-                            <select id="student_id" name="student_id" required
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500">
-                                <option value="">{{ __('Choose a student') }}</option>
-                                @foreach($students as $student)
-                               
-                                    <option value="{{ $student->id }}">{{ $student->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @else
-                        <input type="hidden" name="student_id" value="{{ auth()->id() }}">
-                    @endif
+<div class="max-w-4xl mx-auto p-6 bg-white shadow rounded-lg">
+    <h2 class="text-2xl font-bold mb-6">Create Enrollment</h2>
 
-                    <!-- Submit Button -->
-                    <div class="flex gap-3 justify-end pt-6 border-t border-gray-200">
-                        <a href="{{ route('enrollments.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded">
-                            {{ __('Cancel') }}
-                        </a>
-                        <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
-                            {{ __('Submit Enrollment') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
+    @if ($errors->any())
+        <div class="bg-red-100 text-red-800 p-4 rounded mb-6">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
-    </div>
+    @endif
+
+    <form action="{{ route('enrollments.store') }}" method="POST">
+        @csrf
+
+        {{-- Student --}}
+        <div class="mb-4">
+            <label for="student_id" class="block font-medium mb-1">Student</label>
+            {{-- <select name="student_id" id="student_id" class="w-full border rounded px-3 py-2">
+                <option value="">Select Student</option>
+                @foreach($students as $student)
+                    <option value="{{ $student->id }}" {{ old('student_id') == $student->id ? 'selected' : '' }}>
+                        {{ $student->name }}
+                    </option>
+                @endforeach
+            </select> --}}
+        </div>
+
+        {{-- Parent --}}
+        <div class="mb-4">
+            <label for="parent_id" class="block font-medium mb-1">Parent (Optional)</label>
+            {{-- <select name="parent_id" id="parent_id" class="w-full border rounded px-3 py-2">
+                <option value="">Select Parent</option>
+                @foreach($parents as $parent)
+                    <option value="{{ $parent->id }}" {{ old('parent_id') == $parent->id ? 'selected' : '' }}>
+                        {{ $parent->name }}
+                    </option>
+                @endforeach
+            </select> --}}
+        </div>
+
+        {{-- Grade Level --}}
+        <div class="mb-4">
+            <label for="grade_level" class="block font-medium mb-1">Grade Level</label>
+            <select name="grade_level" id="grade_level" class="w-full border rounded px-3 py-2">
+                <option value="">Select Grade Level</option>
+                @if(!empty($levels) && count($levels) > 0)
+                    @foreach($levels as $level)
+                        <option value="{{ $level }}" {{ old('grade_level') == $level ? 'selected' : '' }}>
+                            {{ $level }}
+                        </option>
+                    @endforeach
+                @else
+                    <option value="">N/A</option>
+                @endif
+            </select>
+        </div>
+
+        {{-- Notes --}}
+        <div class="mb-4">
+            <label for="notes" class="block font-medium mb-1">Notes (Optional)</label>
+            <textarea name="notes" id="notes" rows="3" class="w-full border rounded px-3 py-2">{{ old('notes') }}</textarea>
+        </div>
+
+        {{-- Requirements (JSON) --}}
+        <div class="mb-4">
+            <label for="requirements" class="block font-medium mb-1">Requirements (Optional, comma-separated)</label>
+            <input type="text" name="requirements" id="requirements" class="w-full border rounded px-3 py-2" 
+                   value="{{ old('requirements') }}" placeholder="e.g. birth certificate, report card">
+        </div>
+
+        {{-- Submit --}}
+        <div>
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                Submit Enrollment
+            </button>
+        </div>
+    </form>
+</div>
 </x-app-layout>

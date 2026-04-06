@@ -1,112 +1,91 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Enrollment Details') }}
-        </h2>
-    </x-slot>
+    <main>
+        <div class="container mx-auto px-4">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Enrollment Details</h1>
+        <a href="{{ route('enrollments.index') }}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+            Back to List
+        </a>
+    </div>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm rounded-lg p-6">
-                <!-- Enrollment Info -->
-                <div class="space-y-4 mb-6">
-                    <div>
-                        <strong>{{ __('Student:') }}</strong> {{ $enrollment->student->name }}
-                    </div>
-                    <div>
-                        <strong>{{ __('Parent:') }}</strong> {{ $enrollment->parent ? $enrollment->parent->name : 'N/A' }}
-                    </div>
-                    <div>
-                        <strong>{{ __('Status:') }}</strong>
-                        <span class="px-3 py-1 rounded text-sm font-semibold
-                            @if($enrollment->status === 'pending') bg-yellow-100 text-yellow-800
-                            @elseif($enrollment->status === 'cashier_approved') bg-blue-100 text-blue-800
-                            @elseif($enrollment->status === 'registrar_approved') bg-purple-100 text-purple-800
-                            @elseif($enrollment->status === 'enrolled') bg-green-100 text-green-800
-                            @else bg-red-100 text-red-800 @endif">
-                            {{ ucfirst(str_replace('_', ' ', $enrollment->status)) }}
-                        </span>
-                    </div>
-                    <div>
-                        <strong>{{ __('Submitted:') }}</strong> {{ $enrollment->submitted_at ? $enrollment->submitted_at->format('M d, Y H:i') : 'N/A' }}
-                    </div>
-                    @if($enrollment->cashier_approved_at)
-                        <div>
-                            <strong>{{ __('Cashier Approved:') }}</strong> {{ $enrollment->cashier_approved_at->format('M d, Y H:i') }} by {{ $enrollment->cashier->name }}
-                        </div>
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <h2 class="font-semibold text-gray-700">Student</h2>
+                <p class="mt-1 text-gray-900">{{ $enrollment->student->name ?? 'N/A' }}</p>
+            </div>
+
+            <div>
+                <h2 class="font-semibold text-gray-700">Parent</h2>
+                <p class="mt-1 text-gray-900">{{ $enrollment->parent->name ?? 'N/A' }}</p>
+            </div>
+
+            <div>
+                <h2 class="font-semibold text-gray-700">Course</h2>
+                <p class="mt-1 text-gray-900">{{ $enrollment->course->name ?? 'N/A' }}</p>
+            </div>
+
+            <div>
+               <select name="grade_level" id="grade_level" class="w-full border rounded px-3 py-2">
+                    @if(!empty($levels) && is_array($levels) && count($levels) > 0)
+                        <option value="">Select Grade Level</option>
+                        @foreach($levels as $level)
+                            <option value="{{ $level }}" {{ old('grade_level', $enrollment->grade_level ?? '') == $level ? 'selected' : '' }}>
+                                {{ $level }}
+                            </option>
+                        @endforeach
+                    @else
+                        <option value="" disabled selected>N/A</option>
                     @endif
-                    @if($enrollment->registrar_approved_at)
-                        <div>
-                            <strong>{{ __('Registrar Approved:') }}</strong> {{ $enrollment->registrar_approved_at->format('M d, Y H:i') }} by {{ $enrollment->registrar->name }}
-                        </div>
-                    @endif
-                    @if($enrollment->principal_approved_at)
-                        <div>
-                            <strong>{{ __('Principal Approved:') }}</strong> {{ $enrollment->principal_approved_at->format('M d, Y H:i') }} by {{ $enrollment->principal->name }}
-                        </div>
-                    @endif
-                    @if($enrollment->notes)
-                        <div>
-                            <strong>{{ __('Notes:') }}</strong> {{ $enrollment->notes }}
-                        </div>
-                    @endif
-                </div>
+                </select>
+            </div>
 
-                <!-- Approval Form -->
-                @if(auth()->user()->hasAnyRole(['cashier', 'registrar', 'principal']) && $enrollment->status !== 'enrolled' && $enrollment->status !== 'rejected')
-                    <div id="approve" class="border-t border-gray-200 pt-6">
-                        <h3 class="text-lg font-semibold mb-4">{{ __('Review Enrollment') }}</h3>
-                        <form action="{{ route('enrollments.approve', $enrollment) }}" method="POST" class="space-y-4">
-                            @csrf
+            <div>
+                <h2 class="font-semibold text-gray-700">Status</h2>
+                @php
+                    $statusColors = [
+                        'pending' => 'bg-yellow-100 text-yellow-800',
+                        'cashier_approved' => 'bg-blue-100 text-blue-800',
+                        'registrar_approved' => 'bg-indigo-100 text-indigo-800',
+                        'principal_approved' => 'bg-purple-100 text-purple-800',
+                        'enrolled' => 'bg-green-100 text-green-800',
+                        'rejected' => 'bg-red-100 text-red-800',
+                    ];
+                @endphp
+                <span class="px-2 py-1 rounded text-xs font-semibold {{ $statusColors[$enrollment->status] ?? 'bg-gray-100 text-gray-800' }}">
+                    {{ ucfirst(str_replace('_', ' ', $enrollment->status)) }}
+                </span>
+            </div>
 
-                            <!-- Notes -->
-                            <div>
-                                <label for="notes" class="block text-gray-700 text-sm font-bold mb-2">{{ __('Notes/Comments') }}</label>
-                                <textarea id="notes" name="notes" rows="3"
-                                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"></textarea>
-                            </div>
+            <div>
+                <h2 class="font-semibold text-gray-700">Submitted At</h2>
+                <p class="mt-1 text-gray-900">{{ $enrollment->submitted_at?->format('Y-m-d') ?? '-' }}</p>
+            </div>
 
-                            <!-- Requirements for Registrar -->
-                            @if(auth()->user()->hasRole('registrar'))
-                                <div>
-                                    <label class="block text-gray-700 text-sm font-bold mb-2">{{ __('Requirements Check') }}</label>
-                                    <div class="space-y-2">
-                                        <label class="flex items-center">
-                                            <input type="checkbox" name="requirements[birth_certificate]" value="1" class="rounded border-gray-300">
-                                            <span class="ml-2">Birth Certificate</span>
-                                        </label>
-                                        <label class="flex items-center">
-                                            <input type="checkbox" name="requirements[report_card]" value="1" class="rounded border-gray-300">
-                                            <span class="ml-2">Report Card</span>
-                                        </label>
-                                        <label class="flex items-center">
-                                            <input type="checkbox" name="requirements[medical_certificate]" value="1" class="rounded border-gray-300">
-                                            <span class="ml-2">Medical Certificate</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            @endif
-
-                            <!-- Action Buttons -->
-                            <div class="flex gap-3 justify-end">
-                                <button type="submit" name="action" value="reject" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">
-                                    {{ __('Reject') }}
-                                </button>
-                                <button type="submit" name="action" value="approve" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
-                                    {{ __('Approve') }}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                @endif
-
-                <!-- Back Button -->
-                <div class="mt-6">
-                    <a href="{{ route('enrollments.index') }}" class="text-blue-600 hover:text-blue-800">
-                        {{ __('← Back to Enrollments') }}
-                    </a>
-                </div>
+            <div class="md:col-span-2">
+                <h2 class="font-semibold text-gray-700">Notes</h2>
+                <p class="mt-1 text-gray-900">{{ $enrollment->notes ?? '-' }}</p>
             </div>
         </div>
+
+        <div class="mt-6 flex space-x-2">
+            @can('edit enrollments')
+            <a href="{{ route('enrollments.edit', $enrollment) }}" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
+                Edit
+            </a>
+            @endcan
+
+            @can('delete enrollments')
+            <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" onsubmit="return confirm('Delete this enrollment?')">
+                @csrf
+                @method('DELETE')
+                <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                    Delete
+                </button>
+            </form>
+            @endcan
+        </div>
     </div>
+</div>
+    </main>
 </x-app-layout>
