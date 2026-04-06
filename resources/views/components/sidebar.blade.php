@@ -78,15 +78,26 @@
         </a>
 
         <a href="{{ route('enrollments.index') }}" 
-   class="flex items-center px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-    
-    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-              d="M9 17v-2a4 4 0 014-4h4M9 7h6m-6 4h6m-6 4h6M5 7h.01M5 11h.01M5 15h.01"></path>
-    </svg>
+            class="flex items-center px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('enrollments.index') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
+                
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M9 17v-2a4 4 0 014-4h4M9 7h6m-6 4h6m-6 4h6M5 7h.01M5 11h.01M5 15h.01"></path>
+                </svg>
 
-    <span class="font-medium">Enrollments</span>
-</a>
+                <span class="font-medium">Enrollments</span>
+        </a>
+
+        <a href="{{ route('students.index') }}" 
+            class="flex items-center px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('students.index') ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
+                
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                        d="M9 17v-2a4 4 0 014-4h4M9 7h6m-6 4h6m-6 4h6M5 7h.01M5 11h.01M5 15h.01"></path>
+                </svg>
+
+                <span class="font-medium">Students</span>
+        </a>
 
         <hr class="border-gray-700 my-4">
 
