@@ -57,11 +57,14 @@ class EnrollmentController extends Controller
     // ➕ Show create form
     public function create()
     {
-      
-        $students = "Temporary";
-        $requirements = "Temporary";
+        //get students name
+        $students = Student::all();
+        $requirements = "- Birth Certificate
+- Report Card
+- Photo";
+$levels = Enrollment::select('grade_levels')->distinct()->get();
 
-        return view('enrollments.create', compact( 'requirements'));
+        return view('enrollments.create', compact( 'requirements', 'students', 'levels'));
     }
 
     // 💾 Store new enrollment
