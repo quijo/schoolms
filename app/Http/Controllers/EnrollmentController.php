@@ -58,8 +58,8 @@ class EnrollmentController extends Controller
     public function create()
     {
       
-      
-        $requirements = Enrollment::select('requirements')->distinct()->get();
+        $students = "Temporary";
+        $requirements = "Temporary";
 
         return view('enrollments.create', compact( 'requirements'));
     }

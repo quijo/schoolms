@@ -20,27 +20,37 @@
         {{-- Student --}}
         <div class="mb-4">
             <label for="student_id" class="block font-medium mb-1">Student</label>
-            {{-- <select name="student_id" id="student_id" class="w-full border rounded px-3 py-2">
+            <select name="student_id" id="student_id" class="w-full border rounded px-3 py-2">
                 <option value="">Select Student</option>
-                @foreach($students as $student)
-                    <option value="{{ $student->id }}" {{ old('student_id') == $student->id ? 'selected' : '' }}>
-                        {{ $student->name }}
-                    </option>
-                @endforeach
-            </select> --}}
+              @if(!empty($students) && count($students) > 0)
+                    @foreach($students as $student)
+                        <option value="{{ $student->id }}" {{ old('student_id') == $student->id ? 'selected' : '' }}>
+                            {{ $student->name }}
+                        </option>
+                    @endforeach
+                @else
+                    <option value="">N/A</option>
+              @endif
+
+            </select>
         </div>
 
         {{-- Parent --}}
         <div class="mb-4">
             <label for="parent_id" class="block font-medium mb-1">Parent (Optional)</label>
-            {{-- <select name="parent_id" id="parent_id" class="w-full border rounded px-3 py-2">
+            <select name="parent_id" id="parent_id" class="w-full border rounded px-3 py-2">
                 <option value="">Select Parent</option>
-                @foreach($parents as $parent)
+                @if (!empty($parents)&& count($parents))
+                  @foreach($parents as $parent)
                     <option value="{{ $parent->id }}" {{ old('parent_id') == $parent->id ? 'selected' : '' }}>
                         {{ $parent->name }}
                     </option>
-                @endforeach
-            </select> --}}
+                    @endforeach  
+                    @else
+                    <option value="">N/A</option>
+                @endif
+                
+            </select>
         </div>
 
         {{-- Grade Level --}}
